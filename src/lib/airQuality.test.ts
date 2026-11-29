@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  fetchAirQuality,
   formatLocalTime,
   SAMPLE_LOCATION,
-  searchCity,
 } from './airQuality'
+import { fetchAirQuality, searchCity } from '../services/airQualityService'
 
 afterEach(() => {
   vi.unstubAllGlobals()

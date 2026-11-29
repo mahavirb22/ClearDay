@@ -31,8 +31,16 @@ npm run build
 ```
 
 `npm test` runs recommendation/data tests, dashboard interaction tests, HTTP API tests, and a TypeScript check of the tests. Coverage is written to `coverage/`.
+The app and server are type-checked with TypeScript strict mode, and lint warnings fail the lint check.
 
 To serve a production build locally, run `npm run build` followed by `npm start`.
+
+## Code structure
+
+- `src/lib/` contains deterministic AQI categorization, time formatting, and recommendation logic.
+- `src/services/` owns Open-Meteo and assistant HTTP requests, including validation of provider responses.
+- `src/types/` contains shared domain and assistant request types.
+- `src/server/` contains server-side Gemini request validation and provider integration.
 
 ## Deploy to Vercel
 

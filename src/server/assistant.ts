@@ -1,15 +1,6 @@
-export interface AssistantContext {
-  city: string
-  aqi: number | null
-  category: string
-  pm25: number | null
-  routines: string[]
-}
+import type { AssistantContext, ChatRequest } from '../types/assistant.js'
 
-export interface ChatRequest {
-  question: string
-  context: AssistantContext
-}
+export type { AssistantContext, ChatRequest } from '../types/assistant.js'
 
 export type RateLimitMap = Map<string, { startedAt: number; count: number }>
 

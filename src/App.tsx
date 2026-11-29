@@ -23,20 +23,15 @@ import {
   Sun,
   Wind,
 } from 'lucide-react'
-import {
-  fetchAirQuality,
-  formatLocalTime,
-  getAqiCategory,
-  SAMPLE_LOCATION,
-  searchCity,
-  type AirQualitySnapshot,
-  type Location,
-} from './lib/airQuality'
+import { formatLocalTime, getAqiCategory, SAMPLE_LOCATION } from './lib/airQuality'
+import { fetchAirQuality, searchCity } from './services/airQualityService'
+import type { AirQualitySnapshot, Location } from './types/airQuality'
 import {
   getRecommendations,
   type Recommendation,
   type RoutinePreferences,
 } from './lib/recommendations'
+import { askAssistant } from './services/assistantService'
 import './App.css'
 
 interface ChatMessage {
@@ -213,47 +208,18 @@ function App() {
     setChatLoading(true)
 
     try {
-      const response = await fetch('/api/assistant', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: trimmedQuestion,
-          context: {
-            city: location.name,
-            aqi: snapshot?.aqi ?? null,
-            category: category?.label ?? 'Unavailable',
-            pm25: snapshot?.pm25 ?? null,
-            routines: Object.entries(preferences)
-              .filter(([, selected]) => selected)
-              .map(([name]) => name),
-          },
-        }),
+      const reply = await askAssistant({
+        question: trimmedQuestion,
+        context: {
+          city: location.name,
+          aqi: snapshot?.aqi ?? null,
+          category: category?.label ?? 'Unavailable',
+          pm25: snapshot?.pm25 ?? null,
+          routines: Object.entries(preferences)
+            .filter(([, selected]) => selected)
+            .map(([name]) => name),
+        },
       })
-      let result: unknown
-      try {
-        result = await response.json()
-      } catch {
-        throw new Error('The assistant returned an unreadable response. Please try again.')
-      }
-      const payload =
-        typeof result === 'object' && result !== null
-          ? (result as { reply?: unknown; message?: unknown })
-          : {}
-      const reply = payload.reply
-      if (typeof reply !== 'string' || !reply.trim()) {
-        throw new Error(
-          typeof payload.message === 'string'
-            ? payload.message
-            : 'The assistant could not answer right now.',
-        )
-      }
-      if (!response.ok) {
-        throw new Error(
-          typeof payload.message === 'string'
-            ? payload.message
-            : 'The assistant could not answer right now.',
-        )
-      }
       setMessages((current) => [
         ...current,
         { role: 'assistant', content: reply },
