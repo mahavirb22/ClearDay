@@ -229,11 +229,35 @@ function App() {
           },
         }),
       })
-      const result = (await response.json()) as { reply?: string; message?: string }
-      if (!response.ok || !result.reply) {
-        throw new Error(result.message ?? 'The assistant could not answer right now.')
+      let result: unknown
+      try {
+        result = await response.json()
+      } catch {
+        throw new Error('The assistant returned an unreadable response. Please try again.')
       }
-      setMessages((current) => [...current, { role: 'assistant', content: result.reply! }])
+      const payload =
+        typeof result === 'object' && result !== null
+          ? (result as { reply?: unknown; message?: unknown })
+          : {}
+      const reply = payload.reply
+      if (typeof reply !== 'string' || !reply.trim()) {
+        throw new Error(
+          typeof payload.message === 'string'
+            ? payload.message
+            : 'The assistant could not answer right now.',
+        )
+      }
+      if (!response.ok) {
+        throw new Error(
+          typeof payload.message === 'string'
+            ? payload.message
+            : 'The assistant could not answer right now.',
+        )
+      }
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', content: reply },
+      ])
     } catch (error) {
       setChatError(
         error instanceof Error

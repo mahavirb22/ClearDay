@@ -44,6 +44,15 @@ describe('getRecommendations', () => {
     )
   })
 
+  it('keeps the school-run suggestion practical for drivers too', () => {
+    const schoolRun = getRecommendations(72, {
+      ...noPreferences,
+      schoolRun: true,
+    }).find((item) => item.id === 'school-route')
+
+    expect(schoolRun?.detail).toContain('engine running')
+  })
+
   it('includes a practical indoor-air step on higher-pollution days', () => {
     const recommendations = getRecommendations(151, noPreferences)
     const indoorStep = recommendations.find((item) => item.id === 'fresh-air-window')

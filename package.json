@@ -2,12 +2,16 @@
   "name": "air-quality-pw6",
   "private": true,
   "version": "0.0.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "type": "module",
   "scripts": {
     "dev": "concurrently --kill-others --names web,api --prefix-colors green,blue \"vite\" \"tsx server.ts\"",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "vitest run",
+    "test": "vitest run && tsc --noEmit -p tsconfig.test.json",
+    "test:coverage": "vitest run --coverage",
     "start": "tsx server.ts",
     "preview": "vite preview"
   },
@@ -18,11 +22,16 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.0.7",
+    "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
